@@ -1,0 +1,57 @@
+# Auto-start frontend (Vite) and backend (if present)
+# - Forwards ports 3001 (frontend) and 3000 (backend)
+# - Detects backend in ./backend or ./server, otherwise looks for root scripts
+image: node:18
+
+ports:
+  - port: 3001
+    onOpen: open-preview
+  - port: 3000
+    onOpen: ignore
+
+tasks:
+  - init: |
+      # Install root deps if package.json exists
+      if [ -f package.json ]; then
+        echo "Installing root dependencies..."
+        npm ci
+      fi
+
+      # Install backend deps if backend or server folders contain package.json
+      if [ -f backend/package.json ]; then
+        echo "Installing backend dependencies in ./backend..."
+        (cd backend && npm ci)
+      fi
+
+      if [ -f server/package.json ]; then
+        echo "Installing backend dependencies in ./server..."
+        (cd server && npm ci)
+      fi
+
+  - command: |
+      # Start frontend dev server (Vite) on 0.0.0.0:3001
+      echo "Starting frontend..."
+      if [ -f package.json ] && grep -q "\"dev\"" package.json; then
+        npm run dev -- --host 0.0.0.0 --port 3001 &
+      elif command -v vite >/dev/null 2>&1; then
+        vite --host 0.0.0.0 --port 3001 &
+      else
+        echo "Frontend dev command not found in root package.json and vite not available."
+      fi
+
+      # Start backend: prefer ./backend, then ./server, then root scripts
+      echo "Starting backend (if present)..."
+      if [ -f backend/package.json ]; then
+        (cd backend && npm run dev) &
+      elif [ -f server/package.json ]; then
+        (cd server && npm run dev) &
+      elif [ -f package.json ] && grep -q "\"start:server\"" package.json; then
+        npm run start:server &
+      else
+        echo "No backend start script found in ./backend, ./server, or root package.json."
+      fi
+
+      # Wait for background processes so the task doesn't exit
+      wait
+
+commit_message: "Add Gitpod config to auto-start frontend and backend"
