@@ -1,0 +1,9 @@
+{
+  "watch": ["server-backend.mjs"],
+  "ext": "mjs,js",
+  "ignore": ["node_modules", "dist", "src/**", ".git"],
+  "delay": 1000,
+  "env": {
+    "NODE_ENV": "development"
+  }
+}

@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # Backend API Service
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gwc-backend
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      CORS_ORIGIN: "http://localhost:3001,http://localhost:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    networks:
+      - gwc-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+networks:
+  gwc-network:
+    driver: bridge
+
+volumes:
+  node_modules:

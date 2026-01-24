@@ -1,4 +1,209 @@
-# Quick Reference Guide - Digital Trust & Ownership Suite
+# Quick Reference - Frontend vs Backend
+
+## 🎯 The Solution
+
+The project has **TWO separate servers**:
+1. **Frontend** (React + Vite) → Port 3001
+2. **Backend** (Express API) → Port 3000
+
+You need to run **BOTH in different terminals**.
+
+---
+
+## ✅ Correct Setup
+
+### Terminal 1: Start Backend API
+```bash
+npm run dev:backend
+```
+
+Expected output:
+```
+╔════════════════════════════════════════════════════╗
+║   Digital Trust & Ownership Suite - Backend API    ║
+║   Port: 3000                                       ║
+╚════════════════════════════════════════════════════╝
+
+Server is running on http://localhost:3000
+```
+
+### Terminal 2: Start Frontend
+```bash
+npm run dev
+```
+
+Expected output:
+```
+VITE v5.0.0  ready in 123 ms
+
+➜  Local:   http://localhost:3001/
+```
+
+---
+
+## 🔗 Port Forwarding (GitHub Codespaces)
+
+### Forward Port 3001 (Frontend)
+1. Click "Ports" tab at bottom of VS Code
+2. Click "+"
+3. Type: `3001`
+4. Right-click → Copy URL
+5. Paste in browser
+
+Example URL:
+```
+https://redesigned-succotash-x5q6v44rxpvqfvqgw-3001.app.github.dev
+```
+
+### Forward Port 3000 (Backend - Optional)
+If you want to test API directly:
+1. Click "Ports" tab
+2. Click "+"
+3. Type: `3000`
+4. Right-click → Copy URL
+
+Example URL:
+```
+https://redesigned-succotash-x5q6v44rxpvqfvqgw-3000.app.github.dev
+```
+
+---
+
+## 📊 Available Commands
+
+```bash
+# Frontend (Vite) - Port 3001
+npm run dev
+npm run dev:frontend
+
+# Backend (Express) - Port 3000
+npm run dev:backend
+
+# Full server (all services with Docker)
+npm run dev:full
+
+# Build frontend
+npm run build
+
+# Preview built frontend
+npm run preview
+```
+
+---
+
+## 🧪 Testing
+
+### Test Frontend
+```bash
+# Should return HTML
+curl https://YOUR_FRONTEND_URL/
+
+# Or just open in browser
+open https://YOUR_FRONTEND_URL
+```
+
+### Test Backend API
+```bash
+# Should return JSON
+curl https://YOUR_BACKEND_URL/health
+
+# Response:
+# {
+#   "status": "ok",
+#   "timestamp": "...",
+#   "service": "Digital Trust - Backend API"
+# }
+```
+
+### Test API from Frontend
+The frontend automatically proxies API calls to port 3000:
+- Frontend makes request to `/api/v1/guardian`
+- Vite proxy forwards to `http://localhost:3000/api/v1/guardian`
+- Works seamlessly!
+
+---
+
+## ⚠️ Common Mistakes
+
+### ❌ Running `npm run dev` for backend
+**WRONG:** This now runs Vite (frontend)
+
+**RIGHT:** Use `npm run dev:backend` for backend
+
+### ❌ Only running one server
+You need **BOTH terminals** running:
+- Terminal 1: Backend
+- Terminal 2: Frontend
+
+### ❌ Forwarding wrong port
+- Frontend: Port **3001** ← This is the visual dashboard
+- Backend: Port **3000** ← This is the API
+
+---
+
+## 🚀 Full Setup (2 Terminals)
+
+### Terminal 1:
+```bash
+npm run dev:backend
+```
+
+Wait for: `Server is running on http://localhost:3000`
+
+### Terminal 2:
+```bash
+npm run dev
+```
+
+Wait for: `➜  Local:   http://localhost:3001/`
+
+### Terminal 3 (Optional - for testing):
+```bash
+# Test backend
+curl http://localhost:3000/health
+
+# Test frontend
+curl http://localhost:3001/
+```
+
+---
+
+## 📱 What You'll See
+
+### Frontend URL (Port 3001):
+- ✅ Guardian Monitor Dashboard
+- ✅ Copy percentage progress
+- ✅ Status cards
+- ✅ Action buttons
+- ✅ Full UI with styling
+
+### Backend URL (Port 3000):
+- ✅ JSON API responses
+- ✅ Health status
+- ✅ API endpoints
+- ✅ Not meant for browsing (API only)
+
+---
+
+## 🔄 Development Workflow
+
+1. **Start both servers** (2 terminals)
+2. **Edit code** - Changes auto-reload
+3. **Frontend**: Saves trigger hot-reload
+4. **Backend**: Saves trigger nodemon restart
+5. **Browser**: Auto-updates without manual refresh
+
+---
+
+## 📝 Summary
+
+| Command | Port | Purpose | Terminal |
+|---------|------|---------|----------|
+| `npm run dev` | 3001 | Frontend (React) | Terminal 2 |
+| `npm run dev:backend` | 3000 | Backend API | Terminal 1 |
+| `npm run dev:full` | 3000 | Full with databases | Terminal 1 |
+
+**Start both and you're good to go!** 🎉 Guide - Digital Trust & Ownership Suite
 
 ## 🚀 Start Development in 30 Seconds
 
