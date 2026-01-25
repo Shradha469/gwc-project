@@ -5,6 +5,7 @@ interface AnalysisResult {
   is_deepfake: boolean;
   confidence_score: number;
   deepfake_type?: string;
+  source?: string;
   model_results: {
     xception: number;
     inception: number;
@@ -30,41 +31,54 @@ const DeepfakeDetectionPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [showTimeline, setShowTimeline] = useState(false);
+  const [history, setHistory] = useState<Array<{ id: string; analysisTimestamp: string; reportTimestamp?: string; result: AnalysisResult }>>([]);
+  const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
+  const [reportMessage, setReportMessage] = useState<string | null>(null);
+  const [currentAnalysisTimestamp, setCurrentAnalysisTimestamp] = useState<string | null>(null);
 
-  const timelineEvents: TimelineEvent[] = [
-    {
-      id: 'event-1',
-      status: 'completed',
-      title: 'Content Detected',
-      description: 'Suspicious deepfake content identified and flagged',
-      timestamp: 'Jan 19, 2026 - 2:30 PM',
-      icon: <Shield className="w-5 h-5" />
-    },
-    {
-      id: 'event-2',
-      status: 'completed',
-      title: 'Legal Notice Sent',
-      description: 'DMCA notice issued to hosting provider',
-      timestamp: 'Jan 19, 2026 - 3:15 PM',
-      icon: <FileText className="w-5 h-5" />
-    },
-    {
-      id: 'event-3',
-      status: 'in-progress',
-      title: 'Under Review',
-      description: 'Legal team reviewing evidence for takedown',
-      timestamp: 'In Progress',
-      icon: <Clock className="w-5 h-5" />
-    },
-    {
-      id: 'event-4',
-      status: 'pending',
-      title: 'Takedown Expected',
-      description: 'Content removal expected within 24-48 hours',
-      timestamp: 'Pending',
-      icon: <CheckCircle2 className="w-5 h-5" />
-    }
-  ];
+  // Build a timeline for a given report entry. Timestamps are generated relative to the analysis and report times.
+  function buildTimeline(entry: { analysisTimestamp: string; reportTimestamp?: string }): TimelineEvent[] {
+    const analysisBase = new Date(entry.analysisTimestamp);
+    const reportBase = entry.reportTimestamp ? new Date(entry.reportTimestamp) : analysisBase;
+    const addMinutes = (d: Date, m: number) => new Date(d.getTime() + m * 60 * 1000);
+    const addHours = (d: Date, h: number) => new Date(d.getTime() + h * 60 * 60 * 1000);
+    const addDays = (d: Date, days: number) => new Date(d.getTime() + days * 24 * 60 * 60 * 1000);
+
+    return [
+      {
+        id: 'event-1',
+        status: 'completed',
+        title: 'Content Detected',
+        description: 'Suspicious deepfake content identified and flagged',
+        timestamp: analysisBase.toLocaleString(),
+        icon: <Shield className="w-5 h-5" />
+      },
+      {
+        id: 'event-2',
+        status: 'completed',
+        title: 'Legal Notice Sent',
+        description: 'DMCA notice issued to hosting provider',
+        timestamp: reportBase.toLocaleString(),
+        icon: <FileText className="w-5 h-5" />
+      },
+      {
+        id: 'event-3',
+        status: 'in-progress',
+        title: 'Under Review',
+        description: 'Legal team reviewing evidence for takedown',
+        timestamp: addHours(reportBase, 2).toLocaleString(),
+        icon: <Clock className="w-5 h-5" />
+      },
+      {
+        id: 'event-4',
+        status: 'pending',
+        title: 'Takedown Expected',
+        description: 'Content removal expected within 24-48 hours',
+        timestamp: addDays(reportBase, 1).toLocaleString(),
+        icon: <CheckCircle2 className="w-5 h-5" />
+      }
+    ];
+  }
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -122,7 +136,12 @@ const DeepfakeDetectionPage: React.FC = () => {
       }
 
       const data: AnalysisResult = await response.json();
+      // Attach a mock source when a deepfake is detected (backend may provide real source)
+      if (data.is_deepfake && !data.source) {
+        data.source = `https://source.example.com/deepfake/${Date.now()}`;
+      }
       setResult(data);
+      setCurrentAnalysisTimestamp(new Date().toISOString());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Analysis failed');
     } finally {
@@ -135,6 +154,8 @@ const DeepfakeDetectionPage: React.FC = () => {
     setPreview('');
     setResult(null);
     setError(null);
+    setCurrentAnalysisTimestamp(null);
+    setReportMessage(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -146,7 +167,7 @@ const DeepfakeDetectionPage: React.FC = () => {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-white mb-2">
-            Deepfake Detection
+            Deepfake Detector
           </h1>
           <p className="text-slate-400">
             Upload an image to analyze it for deepfake or manipulated content
@@ -296,32 +317,50 @@ const DeepfakeDetectionPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Model Scores */}
+                {/* Deepfake Analysis (replaces Model Analysis) */}
                 <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
                   <h3 className="text-lg font-semibold text-white mb-4">
-                    Model Analysis
+                    Deepfake Analysis
                   </h3>
-                  <div className="space-y-3">
-                    {Object.entries(result.model_results).map(([model, score]) => (
-                      <div key={model}>
-                        <div className="flex justify-between items-center mb-1">
-                          <span className="text-sm font-medium text-slate-300 capitalize">
-                            {model}
-                          </span>
-                          <span className="text-sm font-bold text-primary-400">
-                            {(score * 100).toFixed(1)}%
-                          </span>
-                        </div>
-                        <div className="w-full bg-slate-700 rounded-full h-2">
-                          <div
-                            className="bg-primary-600 h-2 rounded-full transition-all duration-500"
-                            style={{ width: `${score * 100}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
+                  <div className="space-y-2">
+                    <p className="text-sm text-slate-300">
+                      <span className="font-semibold">Source:</span>{' '}
+                      {result.source ? (
+                        <a href={result.source} target="_blank" rel="noreferrer" className="text-primary-300 hover:underline">
+                          {result.source}
+                        </a>
+                      ) : (
+                        <span className="text-slate-400">Unknown</span>
+                      )}
+                    </p>
+                    <p className="text-sm text-slate-400">
+                      Report this source if you believe this image is a deepfake
+                    </p>
                   </div>
                 </div>
+
+                {/* Report Takedown Button (visible when deepfake detected) */}
+                {result.is_deepfake && (
+                  <div className="mt-4">
+                    <button
+                      onClick={() => {
+                        // Add to history and mark as reported
+                        const id = `report-${Date.now()}`;
+                        const reportTimestamp = new Date().toISOString();
+                        setHistory(prev => [{ id, analysisTimestamp: currentAnalysisTimestamp!, reportTimestamp, result }, ...prev]);
+                        // show confirmation message
+                        setReportMessage('Deepfake reported successfully.');
+                        setTimeout(() => setReportMessage(null), 5000);
+                      }}
+                      className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+                    >
+                      Report Deepfake
+                    </button>
+                    {reportMessage && (
+                      <p className="text-green-400 text-sm mt-2">{reportMessage}</p>
+                    )}
+                  </div>
+                )}
 
                 {/* Processing Info */}
                 <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
@@ -358,7 +397,12 @@ const DeepfakeDetectionPage: React.FC = () => {
         {/* Track Status Button */}
         <div className="mt-8 text-center">
           <button
-            onClick={() => setShowTimeline(!showTimeline)}
+            onClick={() => {
+              setShowTimeline(!showTimeline);
+              if (!showTimeline && history.length > 0 && !selectedEntryId) {
+                setSelectedEntryId(history[history.length - 1].id);
+              }
+            }}
             className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 px-8 rounded-lg transition-colors shadow-lg"
           >
             <BarChart3 className="w-5 h-5" />
@@ -366,66 +410,91 @@ const DeepfakeDetectionPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Timeline Modal */}
+        {/* Timeline / Status Tracker */}
         {showTimeline && (
-          <div className="mt-8 bg-slate-800 rounded-lg p-8 border border-slate-700">
-            <div className="flex justify-between items-center mb-8">
-              <h2 className="text-2xl font-bold text-white">Legal Process Timeline</h2>
+          <div className="mt-8 bg-slate-800 rounded-lg p-6 border border-slate-700">
+            <div className="flex justify-between items-center mb-4">
+              <div />
               <button
-                onClick={() => setShowTimeline(false)}
+                onClick={() => {
+                  setShowTimeline(false);
+                  setSelectedEntryId(null);
+                }}
                 className="text-slate-400 hover:text-white text-2xl"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-6">
-              {timelineEvents.map((event, index) => (
-                <div key={event.id} className="flex gap-6">
-                  {/* Timeline Line */}
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                        event.status === 'completed'
-                          ? 'bg-green-600 text-white'
-                          : event.status === 'in-progress'
-                          ? 'bg-blue-600 text-white animate-pulse'
-                          : 'bg-gray-600 text-gray-300'
-                      }`}
-                    >
-                      {event.icon}
-                    </div>
-                    {index < timelineEvents.length - 1 && (
-                      <div
-                        className={`w-1 h-12 mt-2 ${
-                          event.status === 'completed'
-                            ? 'bg-green-600'
-                            : 'bg-gray-600'
-                        }`}
-                      />
-                    )}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* History List */}
+              <div className="md:col-span-1 bg-slate-900 rounded-lg p-4 border border-slate-700">
+                <h3 className="text-white font-semibold mb-3">Reported Deepfakes</h3>
+                {history.length === 0 ? (
+                  <p className="text-slate-400 text-sm">No deepfake reports yet.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {history.map((h) => (
+                      <button
+                        key={h.id}
+                        onClick={() => setSelectedEntryId(h.id)}
+                        className={`w-full text-left p-3 rounded-lg transition-colors ${selectedEntryId === h.id ? 'bg-primary-700' : 'bg-slate-800 hover:bg-slate-700'}`}
+                      >
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <p className="text-sm font-semibold text-white">Report</p>
+                            <p className="text-xs text-slate-400">{new Date(h.analysisTimestamp).toLocaleString()}</p>
+                          </div>
+                          <div className="text-xs text-slate-300">Deepfake</div>
+                        </div>
+                      </button>
+                    ))}
                   </div>
+                )}
+              </div>
 
-                  {/* Timeline Content */}
-                  <div className="pb-8 flex-1">
-                    <h3 className="text-lg font-bold text-white">{event.title}</h3>
-                    <p className="text-sm text-slate-400 mt-1">
-                      {event.description}
-                    </p>
-                    <p
-                      className={`text-xs font-semibold mt-3 ${
-                        event.status === 'completed'
-                          ? 'text-green-400'
-                          : event.status === 'in-progress'
-                          ? 'text-blue-400'
-                          : 'text-gray-500'
-                      }`}
-                    >
-                      {event.timestamp}
-                    </p>
+              {/* Selected Entry Details */}
+              <div className="md:col-span-2 bg-slate-900 rounded-lg p-4 border border-slate-700">
+                {selectedEntryId ? (
+                  (() => {
+                    const entry = history.find(h => h.id === selectedEntryId);
+                    if (!entry) {
+                      return (
+                        <div className="text-center text-slate-400">
+                          <p className="mb-2">Report not found.</p>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div>
+                        <h3 className="text-white font-bold mb-2">Status for {new Date(entry.analysisTimestamp).toLocaleString()}</h3>
+                        <p className="text-sm text-slate-300 mb-4">Source: {entry.result.source || 'Unknown'}</p>
+                        <div className="space-y-6">
+                          {buildTimeline(entry).map((event, index) => (
+                            <div key={event.id} className="flex gap-6">
+                              <div className="flex flex-col items-center">
+                                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${event.status === 'completed' ? 'bg-green-600 text-white' : event.status === 'in-progress' ? 'bg-blue-600 text-white animate-pulse' : 'bg-gray-600 text-gray-300'}`}>
+                                  {event.icon}
+                                </div>
+                                {index < buildTimeline(entry).length - 1 && <div className={`w-1 h-12 mt-2 ${event.status === 'completed' ? 'bg-green-600' : 'bg-gray-600'}`} />}
+                              </div>
+                              <div className="pb-8 flex-1">
+                                <h4 className="text-lg font-bold text-white">{event.title}</h4>
+                                <p className="text-sm text-slate-400 mt-1">{event.description}</p>
+                                <p className={`text-xs font-semibold mt-3 ${event.status === 'completed' ? 'text-green-400' : event.status === 'in-progress' ? 'text-blue-400' : 'text-gray-500'}`}>{event.timestamp}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()
+                ) : (
+                  <div className="text-center text-slate-400">
+                    <p className="mb-2">Select a report to view its timeline.</p>
                   </div>
-                </div>
-              ))}
+                )}
+              </div>
             </div>
           </div>
         )}

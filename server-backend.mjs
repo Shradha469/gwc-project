@@ -170,45 +170,59 @@ app.use((req, res) => {
   });
 });
 
-// Start server
+// Start server (try fallback ports instead of exiting immediately)
 let server;
 
 async function startServer() {
-  try {
-    const portAvailable = await checkPortAvailable(PORT);
-    if (!portAvailable) {
-      console.error(`❌ Error: Port ${PORT} is already in use`);
-      console.error('Please close the existing server or use a different port');
-      process.exit(1);
-    }
+  const basePort = Number(process.env.PORT) || PORT;
+  let currentPort = basePort;
+  const maxAttempts = 10;
 
-    server = app.listen(PORT, '0.0.0.0', () => {
-      console.log(`
-╔════════════════════════════════════════════════════╗
-║   Digital Trust & Ownership Suite - Backend API    ║
-║   Version: 1.0.0                                   ║
-║   Environment: ${(process.env.NODE_ENV || 'development').padEnd(35, ' ')}║
-║   Port: ${PORT.toString().padEnd(41, ' ')}║
-╚════════════════════════════════════════════════════╝
-      `);
-      console.log(`✅ Server is running on http://localhost:${PORT}`);
-      console.log(`📋 Health check: http://localhost:${PORT}/health`);
-    });
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      // Attempt to start server on currentPort
+      await new Promise((resolve, reject) => {
+        const s = app.listen(currentPort, '0.0.0.0', () => {
+          server = s;
+          resolve();
+        });
 
-    server.on('error', (err) => {
-      if (err.code === 'EADDRINUSE') {
-        console.error(`❌ Error: Port ${PORT} is already in use`);
-        process.exit(1);
-      } else {
+        s.once('error', (err) => {
+          // Close server handle if partially opened
+          try { s.close(); } catch (e) {}
+          reject(err);
+        });
+      });
+
+      // Success
+      console.log(`\n╔════════════════════════════════════════════════════╗`);
+      console.log(`║   Digital Trust & Ownership Suite - Backend API    ║`);
+      console.log(`║   Version: 1.0.0                                   ║`);
+      console.log(`║   Environment: ${(process.env.NODE_ENV || 'development').padEnd(35, ' ')}║`);
+      console.log(`║   Port: ${currentPort.toString().padEnd(41, ' ')}║`);
+      console.log(`╚════════════════════════════════════════════════════╝\n`);
+      console.log(`✅ Server is running on http://localhost:${currentPort}`);
+      console.log(`📋 Health check: http://localhost:${currentPort}/health`);
+
+      // Attach generic error handler
+      server.on('error', (err) => {
         console.error('Server error:', err);
-        process.exit(1);
-      }
-    });
+      });
 
-  } catch (error) {
-    console.error('Failed to start server:', error);
-    process.exit(1);
+      return;
+    } catch (err) {
+      if (err && err.code === 'EADDRINUSE') {
+        console.warn(`Port ${currentPort} is in use, trying next port...`);
+        currentPort += 1;
+        continue;
+      }
+
+      console.error('Failed to start server due to unexpected error:', err);
+      break;
+    }
   }
+
+  console.error(`Unable to bind server after ${maxAttempts} attempts. Please free a port or set PORT to an available port.`);
 }
 
 // Graceful shutdown

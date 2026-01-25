@@ -163,32 +163,32 @@ const ContentProtectorPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4 sm:p-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 sm:p-6">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8 text-center">
           <div className="flex items-center justify-center gap-3 mb-4">
             <Shield className="w-8 h-8 sm:w-10 sm:h-10 text-blue-600" />
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+            <h1 className="text-2xl sm:text-3xl font-bold text-white">
               Content Protector
             </h1>
           </div>
-          <p className="text-sm sm:text-base text-gray-600">
+          <p className="text-sm sm:text-base text-slate-400">
             Protect your intellectual property by detecting unauthorized copies
           </p>
         </div>
 
         {/* Main Upload Section */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 sm:p-8 mb-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-            <Upload className="w-6 h-6 text-blue-600" />
+        <div className="bg-slate-800 rounded-2xl shadow-sm p-6 sm:p-8 mb-6 border border-slate-700">
+          <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+            <Upload className="w-6 h-6 text-primary-400" />
             Upload Your Content
           </h2>
 
           {/* File Upload Area */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-blue-300 rounded-xl p-8 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all"
+            className="border-2 border-dashed border-slate-600 rounded-xl p-8 text-center cursor-pointer hover:border-primary-500 hover:bg-slate-700/40 transition-all"
           >
             <input
               ref={fileInputRef}
@@ -197,20 +197,20 @@ const ContentProtectorPage: React.FC = () => {
               onChange={handleFileSelect}
               className="hidden"
             />
-            <Upload className="w-12 h-12 text-blue-400 mx-auto mb-3" />
-            <p className="text-base font-semibold text-gray-800">Click to upload</p>
-            <p className="text-xs sm:text-sm text-gray-500 mt-2">
+            <Upload className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+            <p className="text-base font-semibold text-white">Click to upload</p>
+            <p className="text-xs sm:text-sm text-slate-400 mt-2">
               Word, PDF, or Image (JPG/PNG) • Max 50MB
             </p>
           </div>
 
           {/* File Info */}
           {uploadState.file && (
-            <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <p className="text-sm font-semibold text-gray-800">
+            <div className="mt-6 p-4 bg-slate-700 border border-slate-700 rounded-lg">
+              <p className="text-sm font-semibold text-white">
                 📄 {uploadState.fileName}
               </p>
-              <p className="text-xs text-gray-600 mt-1">
+              <p className="text-xs text-slate-300 mt-1">
                 {(uploadState.file.size / 1024 / 1024).toFixed(2)}MB
               </p>
             </div>
@@ -218,9 +218,9 @@ const ContentProtectorPage: React.FC = () => {
 
           {/* Error Message */}
           {uploadState.error && (
-            <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg flex gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-              <p className="text-sm text-red-700">{uploadState.error}</p>
+            <div className="mt-4 p-4 bg-red-900 border border-red-700 rounded-lg flex gap-3">
+              <AlertCircle className="w-5 h-5 text-red-300 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-red-200">{uploadState.error}</p>
             </div>
           )}
 
@@ -229,7 +229,7 @@ const ContentProtectorPage: React.FC = () => {
             <button
               onClick={handleSearch}
               disabled={!uploadState.file || uploadState.isSearching}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-bold py-3 px-4 rounded-lg transition-colors disabled:cursor-not-allowed"
+              className="flex-1 bg-primary-600 hover:bg-primary-700 disabled:bg-slate-600 text-white font-bold py-3 px-4 rounded-lg transition-colors disabled:cursor-not-allowed"
             >
               {uploadState.isSearching ? (
                 <span className="flex items-center justify-center gap-2">
@@ -238,7 +238,7 @@ const ContentProtectorPage: React.FC = () => {
                 </span>
               ) : (
                 <span className="flex items-center justify-center gap-2">
-                  <Search className="w-5 h-5" />
+                  <Search className="w-5 h-5 text-white" />
                   Search Content
                 </span>
               )}
@@ -247,7 +247,7 @@ const ContentProtectorPage: React.FC = () => {
               <button
                 onClick={handleReset}
                 disabled={uploadState.isSearching}
-                className="px-6 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-3 rounded-lg transition-colors disabled:cursor-not-allowed"
+                className="px-6 bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3 rounded-lg transition-colors disabled:cursor-not-allowed"
               >
                 Reset
               </button>
@@ -257,9 +257,9 @@ const ContentProtectorPage: React.FC = () => {
 
         {/* Results Section */}
         {uploadState.results.length > 0 && (
-          <div className="bg-white rounded-2xl shadow-lg p-6 sm:p-8 mb-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-              <AlertCircle className="w-6 h-6 text-orange-500" />
+          <div className="bg-slate-800 rounded-2xl shadow-sm p-6 sm:p-8 mb-6 border border-slate-700">
+            <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+              <AlertCircle className="w-6 h-6 text-warning-400" />
               Possible Matches Found ({uploadState.results.length})
             </h3>
 
@@ -267,29 +267,29 @@ const ContentProtectorPage: React.FC = () => {
               {uploadState.results.map((result, index) => (
                 <div
                   key={index}
-                  className="p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-all"
+                  className="p-4 border border-slate-700 rounded-lg hover:border-primary-600 hover:bg-slate-700/40 transition-all"
                 >
                   <div className="flex items-start justify-between gap-4 mb-3">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-gray-800 truncate">
+                      <p className="text-sm font-semibold text-white truncate">
                         {result.title}
                       </p>
-                      <p className="text-xs text-gray-500 mt-1 truncate">
+                      <p className="text-xs text-slate-400 mt-1 truncate">
                         {result.url}
                       </p>
                     </div>
                     <div className="flex-shrink-0 text-right">
-                      <p className="text-lg font-bold text-orange-500">
+                      <p className="text-lg font-bold text-warning-400">
                         {result.matchPercentage}%
                       </p>
-                      <p className="text-xs text-gray-500">match</p>
+                      <p className="text-xs text-slate-400">match</p>
                     </div>
                   </div>
 
                   {/* Match Progress Bar */}
-                  <div className="w-full bg-gray-200 rounded-full h-2 mb-4">
+                  <div className="w-full bg-slate-700 rounded-full h-2 mb-4">
                     <div
-                      className="h-full bg-orange-500 rounded-full"
+                      className="h-full bg-warning-400 rounded-full"
                       style={{ width: `${result.matchPercentage}%` }}
                     />
                   </div>
@@ -298,15 +298,15 @@ const ContentProtectorPage: React.FC = () => {
                   <div className="flex gap-2">
                     <button
                       onClick={() => window.open(result.url, '_blank')}
-                      className="flex-1 text-sm bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2 px-3 rounded-lg transition-colors"
+                      className="flex-1 text-sm bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 px-3 rounded-lg transition-colors"
                     >
                       View Source
                     </button>
                     <button
                       onClick={() => handleReportViolation(result.url)}
-                      className="flex-1 text-sm bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-3 rounded-lg transition-colors"
+                      className="flex-1 text-sm bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-3 rounded-lg transition-colors"
                     >
-                      Report
+                      Report Copyright Violation
                     </button>
                   </div>
                 </div>
@@ -317,17 +317,17 @@ const ContentProtectorPage: React.FC = () => {
 
         {/* No Match Message */}
         {uploadState.noMatch && (
-          <div className="bg-white rounded-2xl shadow-lg p-8 mb-6 text-center">
-            <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-gray-900 mb-2">
+          <div className="bg-slate-800 rounded-2xl shadow-sm p-8 mb-6 text-center border border-slate-700">
+            <CheckCircle className="w-16 h-16 text-success-400 mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-white mb-2">
               ✓ Content Protected
             </h3>
-            <p className="text-gray-600 mb-6">
+            <p className="text-slate-400 mb-6">
               Your content is safe! No unauthorized copies found on the web.
             </p>
             <button
               onClick={handleReset}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition-colors"
+              className="bg-primary-600 hover:bg-primary-700 text-white font-bold py-2 px-6 rounded-lg transition-colors"
             >
               Check Another File
             </button>
@@ -336,12 +336,12 @@ const ContentProtectorPage: React.FC = () => {
 
         {/* Report Notification */}
         {uploadState.reported && (
-          <div className="fixed bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-auto sm:max-w-sm bg-green-500 text-white p-4 rounded-lg shadow-lg flex items-start gap-3">
+          <div className="fixed bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-auto sm:max-w-sm bg-green-600 text-white p-4 rounded-lg shadow-lg flex items-start gap-3">
             <CheckCircle className="w-6 h-6 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold">Violation Reported</p>
+              <p className="font-bold">Copyright Violation Reported</p>
               <p className="text-sm mt-1">
-                Domain owner has been notified of the possible violation.
+                The report has been submitted to the platform.
               </p>
             </div>
           </div>

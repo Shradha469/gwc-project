@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:backend": "nodemon server-backend.mjs",
+    "dev:backend": "npx nodemon server-backend.mjs",
+    "dev:backend:node": "node server-backend.mjs",
     "dev:full": "nodemon --exec node --loader ts-node/esm src/index.ts",
     "dev:frontend": "vite",
     "build": "tsc && vite build",

@@ -33,7 +33,7 @@ const App: React.FC = () => {
               >
                 <Shield className="w-4 h-4" />
                 <span className="hidden sm:inline">Content Protector</span>
-                <span className="sm:hidden">Protector</span>
+                <span className="sm:hidden">Content Protector</span>
               </button>
               <button
                 onClick={() => setCurrentPage('deepfake')}
@@ -44,8 +44,8 @@ const App: React.FC = () => {
                 }`}
               >
                 <Zap className="w-4 h-4" />
-                <span className="hidden sm:inline">Deepfake Detection</span>
-                <span className="sm:hidden">Deepfake</span>
+                <span className="hidden sm:inline">Deepfake Detector</span>
+                <span className="sm:hidden">Deepfake Detector</span>
               </button>
             </div>
           </div>
