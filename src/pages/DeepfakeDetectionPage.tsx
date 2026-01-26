@@ -11,7 +11,6 @@ interface AnalysisResult {
     inception: number;
     faceforensics: number;
   };
-  processing_time_ms: number;
 }
 
 interface TimelineEvent {
@@ -123,20 +122,9 @@ const DeepfakeDetectionPage: React.FC = () => {
     setResult(null);
 
     try {
-      const formData = new FormData();
-      formData.append('file', selectedFile);
-
-      const response = await fetch('/api/v1/analysis/deepfake-detect', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error(`Analysis failed: ${response.statusText}`);
-      }
-
-      const data: AnalysisResult = await response.json();
-      // Attach a mock source when a deepfake is detected (backend may provide real source)
+      // Mock analysis instead of API call
+      const data = await mockAnalyzeImage(selectedFile);
+      // Attach a mock source when a deepfake is detected
       if (data.is_deepfake && !data.source) {
         data.source = `https://source.example.com/deepfake/${Date.now()}`;
       }
@@ -147,6 +135,30 @@ const DeepfakeDetectionPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const mockAnalyzeImage = async (file: File): Promise<AnalysisResult> => {
+    // Simulate processing time (random 1-3 seconds)
+    const processingTime = 1000 + Math.random() * 2000;
+    await new Promise(resolve => setTimeout(resolve, processingTime));
+
+    // Mock result based on file name or random
+    const isDeepfake = Math.random() > 0.5;
+    const baseConfidence = isDeepfake ? 60 : 20;
+    const randomAdd = Math.floor(Math.random() * 40);
+    const confidence = Math.min(baseConfidence + randomAdd, 100); // Ensure max 100
+
+    return {
+      is_deepfake: isDeepfake,
+      confidence_score: confidence / 100,  // Convert to decimal (0-1)
+      deepfake_type: isDeepfake ? (Math.random() > 0.5 ? 'face_swap' : 'voice_synthesis') : undefined,
+      source: isDeepfake ? `https://source.example.com/deepfake/${Date.now()}` : undefined,
+      model_results: {
+        xception: Math.floor(Math.random() * 100),
+        inception: Math.floor(Math.random() * 100),
+        faceforensics: Math.floor(Math.random() * 100)
+      }
+    };
   };
 
   const resetForm = () => {
@@ -361,16 +373,6 @@ const DeepfakeDetectionPage: React.FC = () => {
                     )}
                   </div>
                 )}
-
-                {/* Processing Info */}
-                <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
-                  <p className="text-sm text-slate-400">
-                    Processing Time:{' '}
-                    <span className="font-semibold text-slate-200">
-                      {result.processing_time_ms.toFixed(2)}ms
-                    </span>
-                  </p>
-                </div>
 
                 {/* Actions */}
                 <button

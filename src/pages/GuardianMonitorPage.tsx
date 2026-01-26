@@ -27,35 +27,14 @@ const GuardianMonitorPage: React.FC = () => {
         setLoading(true);
         setError(null);
 
-        // Fetch escalation pending records
-        const response = await fetch('/api/v1/guardian/escalation-pending');
-
-        if (!response.ok) {
-          throw new Error(`Failed to fetch data: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-
-        // Use the first escalation pending record if available
-        if (data.escalationPending && data.escalationPending.length > 0) {
-          const record = data.escalationPending[0];
-          setTrackerData({
-            id: record.trackerId,
-            similarity: Math.round(record.similarity * 100),
-            status: record.status,
-            platform: record.platform,
-            hoursSinceSent: record.hoursSinceSent
-          });
-        } else {
-          // Use mock data if no escalation pending
-          setTrackerData({
-            id: 'tracker-demo-123',
-            similarity: 87,
-            status: 'Sent',
-            platform: 'twitter',
-            hoursSinceSent: 48
-          });
-        }
+        // Use mock data for static version
+        setTrackerData({
+          id: 'tracker-demo-123',
+          similarity: 87,
+          status: 'Sent',
+          platform: 'twitter',
+          hoursSinceSent: 48
+        });
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
         setError(errorMessage);

@@ -1,9 +1,0 @@
-node_modules
-dist
-build
-*.log
-.git
-.env
-.DS_Store
-src/components
-src/pages

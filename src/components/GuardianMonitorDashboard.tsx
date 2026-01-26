@@ -184,20 +184,8 @@ const TakedownButton: React.FC<TakedownButtonProps> = ({
       setError(null);
       setSuccessMessage(null);
 
-      // Call the API to initiate escalation
-      const response = await fetch('/api/v1/guardian/escalation/manual', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ trackerId })
-      });
-
-      if (!response.ok) {
-        throw new Error(`API error: ${response.statusText}`);
-      }
-
-      const data = await response.json();
+      // Mock API call for static version
+      await new Promise(resolve => setTimeout(resolve, 1000));
 
       // Update state
       setActionInitiated(true);
